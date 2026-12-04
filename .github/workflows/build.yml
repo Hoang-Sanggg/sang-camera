@@ -1,0 +1,76 @@
+name: Build Sang Camera
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Tạo thư mục nền tảng
+        run: |
+          flutter create --org vn.sangcamera --project-name sang_camera --platforms=ios,android,windows,macos .
+          dart run tool/setup_platforms.dart
+      - run: flutter pub get
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - name: Kiểm thử đơn vị
+        run: flutter test --exclude-tags mock
+      - name: Kiểm thử tích hợp với máy chủ MÔ PHỎNG
+        run: |
+          python -m pip install pillow pytest
+          python -m pytest -q tool/mock_ccapi
+          python tool/mock_ccapi/mock_ccapi_server.py --port 8080 --auth digest --user sang --password 1234 &
+          sleep 2
+          MOCK_CCAPI_URL=http://127.0.0.1:8080/ccapi MOCK_USER=sang MOCK_PASS=1234 flutter test test/integration
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Tạo thư mục nền tảng
+        run: |
+          flutter create --org vn.sangcamera --project-name sang_camera --platforms=ios,android,windows,macos .
+          dart run tool/setup_platforms.dart
+      - run: flutter pub get
+      - run: flutter build windows --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SangCamera-windows
+          path: build/windows/x64/runner/Release/
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Tạo thư mục nền tảng
+        run: |
+          flutter create --org vn.sangcamera --project-name sang_camera --platforms=ios,android,windows,macos .
+          dart run tool/setup_platforms.dart
+      - run: flutter pub get
+      # Bản thử: ký bằng khoá debug mặc định của Flutter (cài trực tiếp được, không lên Google Play).
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SangCamera-android
+          path: build/app/outputs/flutter-apk/app-release.apk

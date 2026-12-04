@@ -1,0 +1,3 @@
+tags:
+  mock:
+    description: Cần máy chủ CCAPI mô phỏng đang chạy (đặt MOCK_CCAPI_URL).

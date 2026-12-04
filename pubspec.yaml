@@ -1,0 +1,30 @@
+name: sang_camera
+description: "Sang Camera – điều khiển Canon EOS qua Camera Control API (CCAPI) cho chụp chân dung."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: '>=3.6.0 <4.0.0'
+  flutter: '>=3.27.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # MD5 cho HTTP Digest, SHA-256 để ghim chứng chỉ HTTPS tự ký.
+  crypto: ^3.0.3
+  # Thư mục lưu dữ liệu ứng dụng.
+  path_provider: ^2.1.4
+  # Keychain (iOS/macOS), Keystore (Android), Credential/DPAPI (Windows).
+  flutter_secure_storage: ^9.2.2
+  # Chia sẻ tệp TXT/CSV.
+  share_plus: ^10.1.2
+  # Lưu JPEG vào Ảnh (iOS) / Thư viện (Android).
+  gal: ^2.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true

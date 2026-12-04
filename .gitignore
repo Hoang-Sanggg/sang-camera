@@ -1,0 +1,13 @@
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.vscode/
+__pycache__/
+.pytest_cache/
+ios/Pods/
+ios/.symlinks/
+macos/Pods/
