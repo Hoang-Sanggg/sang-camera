@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../../app_services.dart';
@@ -7,6 +9,7 @@ import 'connect_screen.dart';
 import 'gallery_screen.dart';
 import 'settings_screen.dart';
 import 'shoot_screen.dart';
+import 'usb_shoot_screen.dart';
 
 /// Danh sách buổi chụp — màn hình chính.
 class SessionsScreen extends StatefulWidget {
@@ -40,7 +43,10 @@ class _SessionsScreenState extends State<SessionsScreen> {
     if (s == null || !mounted) return;
     await _reload();
     if (!mounted) return;
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ShootScreen(session: s)));
+    // Trên máy tính: mặc định chụp qua USB (EOS Utility). Trên điện thoại: Wi‑Fi/CCAPI.
+    final desktop = Platform.isWindows || Platform.isMacOS || Platform.isLinux;
+    await Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => desktop ? UsbShootScreen(session: s) : ShootScreen(session: s)));
     _reload();
   }
 
@@ -155,16 +161,21 @@ class _SessionsScreenState extends State<SessionsScreen> {
               },
               trailing: PopupMenuButton<String>(
                 onSelected: (v) async {
-                  if (v == 'shoot') {
+                  if (v == 'usb') {
+                    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => UsbShootScreen(session: s)));
+                    _reload();
+                  } else if (v == 'shoot') {
                     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ShootScreen(session: s)));
                     _reload();
                   } else if (v == 'delete') {
                     _delete(s);
                   }
                 },
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'shoot', child: Text('Chụp tiếp buổi này')),
-                  PopupMenuItem(value: 'delete', child: Text('Xoá khỏi thiết bị…')),
+                itemBuilder: (_) => [
+                  if (Platform.isWindows || Platform.isMacOS || Platform.isLinux)
+                    const PopupMenuItem(value: 'usb', child: Text('Chụp qua dây USB (EOS Utility)')),
+                  const PopupMenuItem(value: 'shoot', child: Text('Chụp qua Wi‑Fi (CCAPI)')),
+                  const PopupMenuItem(value: 'delete', child: Text('Xoá khỏi thiết bị…')),
                 ],
               ),
             ),

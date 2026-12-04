@@ -45,7 +45,8 @@ Trong ứng dụng: Kết nối → URL `http://127.0.0.1:8080/ccapi`, bật xá
 
 ## Tài liệu
 
-- [Hướng dẫn kết nối R6 Mark II từng bước](docs/HUONG_DAN_KET_NOI_R6II.md)
+- [Chụp qua dây USB trên Windows (EOS Utility)](docs/HUONG_DAN_USB.md)
+- [Hướng dẫn kết nối R6 Mark II qua Wi‑Fi/CCAPI](docs/HUONG_DAN_KET_NOI_R6II.md)
 - [Cài môi trường và build cho từng nền tảng (kể cả iPhone)](docs/BUILD.md)
 - [Kiến trúc và lý do chọn công nghệ](docs/KIEN_TRUC.md)
 - [Chức năng đã làm và giới hạn còn lại](docs/CHUC_NANG_VA_GIOI_HAN.md)

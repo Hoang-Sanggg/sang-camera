@@ -20,6 +20,8 @@ dependencies:
   share_plus: ^10.1.2
   # Lưu JPEG vào Ảnh (iOS) / Thư viện (Android).
   gal: ^2.3.0
+  # Chọn thư mục trên Windows/macOS (nhận ảnh qua USB/EOS Utility).
+  file_selector: ^1.0.3
 
 dev_dependencies:
   flutter_test:

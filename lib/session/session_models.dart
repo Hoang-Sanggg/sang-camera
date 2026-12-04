@@ -27,6 +27,7 @@ class PhotoItem {
     this.selected = false,
     this.previewError,
     this.savedToGallery = false,
+    this.sourcePath,
   });
 
   final String id;
@@ -47,6 +48,11 @@ class PhotoItem {
   bool selected;
   String? previewError;
   bool savedToGallery;
+
+  /// Đường dẫn tệp gốc trên máy tính khi ảnh nhận qua thư mục (USB/EOS Utility).
+  final String? sourcePath;
+
+  bool get fromFolder => sourcePath != null;
 
   String get dedupeKey => '$storage/$folder/$fileName';
 
@@ -74,6 +80,7 @@ class PhotoItem {
         'selected': selected,
         'previewError': previewError,
         'savedToGallery': savedToGallery,
+        'sourcePath': sourcePath,
       };
 
   static PhotoItem fromJson(Map<String, dynamic> j) => PhotoItem(
@@ -89,6 +96,7 @@ class PhotoItem {
         selected: j['selected'] == true,
         previewError: j['previewError'] as String?,
         savedToGallery: j['savedToGallery'] == true,
+        sourcePath: j['sourcePath'] as String?,
       );
 }
 

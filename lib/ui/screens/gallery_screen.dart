@@ -1,14 +1,17 @@
 import 'dart:io';
 
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
 import '../../app_services.dart';
 import '../../ccapi/ccapi_errors.dart';
+import '../../session/folder_watcher.dart';
 import '../../session/session_models.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import 'export_screen.dart';
 import 'shoot_screen.dart';
+import 'usb_shoot_screen.dart';
 import 'viewer_screen.dart';
 
 enum GalleryFilter {
@@ -31,6 +34,7 @@ class GalleryScreen extends StatefulWidget {
 }
 
 class _GalleryScreenState extends State<GalleryScreen> {
+  static bool get _desktop => Platform.isWindows || Platform.isMacOS || Platform.isLinux;
   GalleryFilter _filter = GalleryFilter.all;
   bool _importing = false;
 
@@ -58,6 +62,40 @@ class _GalleryScreenState extends State<GalleryScreen> {
       if (mounted) showMessage(context, n == 0 ? 'Không có ảnh JPEG mới trong thư mục gần nhất.' : 'Đã thêm $n ảnh.');
     } catch (e) {
       if (mounted) showMessage(context, describeError(e), error: true);
+    } finally {
+      if (mounted) setState(() => _importing = false);
+    }
+  }
+
+  Future<void> _copyRaw(AppServices services) async {
+    final s = widget.session;
+    if (s.selectedCount == 0) {
+      showMessage(context, 'Chưa có ảnh nào được chọn.', error: true);
+      return;
+    }
+    String? dest;
+    try {
+      dest = await getDirectoryPath(
+        confirmButtonText: 'Chép RAW vào đây',
+        initialDirectory: services.settings.rawCopyFolder.isEmpty ? null : services.settings.rawCopyFolder,
+      );
+    } catch (e) {
+      if (mounted) showMessage(context, 'Không mở được hộp chọn thư mục: $e', error: true);
+      return;
+    }
+    if (dest == null) return;
+    services.settings.rawCopyFolder = dest;
+    await services.settings.save();
+    setState(() => _importing = true);
+    try {
+      final (copied, missing, existed) = await FolderWatcher.copySelectedRaw(s, Directory(dest));
+      if (mounted) {
+        showMessage(context, 'Đã chép $copied tệp RAW'
+            '${existed > 0 ? ', $existed tệp đã có sẵn' : ''}'
+            '${missing > 0 ? ', $missing ảnh không tìm thấy RAW (chỉ có JPEG hoặc ảnh nhận qua Wi‑Fi)' : ''}.');
+      }
+    } catch (e) {
+      if (mounted) showMessage(context, 'Lỗi khi chép RAW: $e', error: true);
     } finally {
       if (mounted) setState(() => _importing = false);
     }
@@ -100,7 +138,11 @@ class _GalleryScreenState extends State<GalleryScreen> {
               ),
               PopupMenuButton<String>(
                 onSelected: (v) {
-                  if (v == 'shoot') {
+                  if (v == 'usb') {
+                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => UsbShootScreen(session: s)));
+                  } else if (v == 'rawcopy') {
+                    _copyRaw(services);
+                  } else if (v == 'shoot') {
                     Navigator.of(context).push(MaterialPageRoute(builder: (_) => ShootScreen(session: s)));
                   } else if (v == 'import') {
                     _importRecent(services);
@@ -111,7 +153,15 @@ class _GalleryScreenState extends State<GalleryScreen> {
                   }
                 },
                 itemBuilder: (_) => [
-                  const PopupMenuItem(value: 'shoot', child: Text('Mở màn hình chụp')),
+                  if (_desktop) ...[
+                    const PopupMenuItem(value: 'usb', child: Text('Chụp qua dây USB (EOS Utility)')),
+                    PopupMenuItem(
+                      value: 'rawcopy',
+                      enabled: s.selectedCount > 0 && !_importing,
+                      child: Text('Chép RAW đã chọn ra thư mục… (${s.selectedCount})'),
+                    ),
+                  ],
+                  const PopupMenuItem(value: 'shoot', child: Text('Chụp qua Wi‑Fi (CCAPI)')),
                   PopupMenuItem(
                     value: 'import',
                     enabled: services.connection.isUsable && !_importing,
@@ -215,7 +265,7 @@ class _GridTile extends StatelessWidget {
             Text(
               photo.previewError != null
                   ? 'Lỗi tải xem trước'
-                  : (photo.isJpeg ? 'Đang chờ tải…' : 'Chỉ có trên thẻ'),
+                  : (photo.isJpeg ? 'Đang chờ tải…' : 'Tệp RAW — chưa xem trước'),
               style: const TextStyle(fontSize: 11),
               textAlign: TextAlign.center,
             ),

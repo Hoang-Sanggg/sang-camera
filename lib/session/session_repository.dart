@@ -98,6 +98,19 @@ class SessionRepository {
     return rel;
   }
 
+  /// Sao chép một tệp từ máy tính vào thư mục buổi chụp, trả về đường dẫn tương đối.
+  Future<String> importFile(ShootSession s, String subdir, File source, String fileName) async {
+    final safe = _safeName(fileName);
+    final rel = '$subdir/$safe';
+    final f = fileOf(s, rel);
+    await f.parent.create(recursive: true);
+    final tmp = File('${f.path}.part');
+    await source.copy(tmp.path);
+    if (await f.exists()) await f.delete();
+    await tmp.rename(f.path);
+    return rel;
+  }
+
   static String _safeName(String n) => n.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
 
   /// Xoá buổi chụp KHỎI THIẾT BỊ: thông tin buổi chụp, lựa chọn, ảnh xem trước

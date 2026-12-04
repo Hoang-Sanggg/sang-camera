@@ -34,6 +34,12 @@ class AppSettings {
   int get eventIntervalMs => (_data['eventIntervalMs'] ?? 1000) as int;
   set eventIntervalMs(int v) => _data['eventIntervalMs'] = v;
 
+  String get watchFolder => (_data['watchFolder'] ?? '') as String;
+  set watchFolder(String v) => _data['watchFolder'] = v;
+
+  String get rawCopyFolder => (_data['rawCopyFolder'] ?? '') as String;
+  set rawCopyFolder(String v) => _data['rawCopyFolder'] = v;
+
   bool get tryRawPreview => _data['tryRawPreview'] == true;
   set tryRawPreview(bool v) => _data['tryRawPreview'] = v;
 
