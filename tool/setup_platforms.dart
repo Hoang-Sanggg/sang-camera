@@ -116,6 +116,19 @@ int _android() {
     n++;
   }
 
+  // Lint "vital" của một số plugin (vd. file_selector_android) có thể làm hỏng bản release
+  // do lỗi công cụ lint, không phải lỗi mã. Tắt riêng tác vụ đó cho mọi module.
+  for (final path in ['android/build.gradle.kts', 'android/build.gradle']) {
+    final g = File(path);
+    if (!g.existsSync()) continue;
+    final txt = g.readAsStringSync();
+    if (txt.contains('SangCamera: tắt lintVital')) continue;
+    g.writeAsStringSync('$txt\n// SangCamera: tắt lintVital\nsubprojects {\n'
+        '    tasks.matching { it.name.startsWith("lintVital") }.configureEach { enabled = false }\n}\n');
+    stdout.writeln('Đã sửa $path');
+    n++;
+  }
+
   final nsc = File('android/app/src/main/res/xml/network_security_config.xml');
   if (!nsc.existsSync()) {
     nsc.parent.createSync(recursive: true);
